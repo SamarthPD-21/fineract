@@ -51,8 +51,19 @@ public class FeignLoanReAgeAccruedInterestTest extends FeignLoanTestBase {
             executeInlineCOB(List.of(loanIds));
             final BigDecimal expected = netAccruedInterest(getLoanDetails(loanIds[1]));
             assertThat(expected).isPositive();
-            assertThat(netAccruedInterest(getLoanDetails(loanIds[0]))).isEqualByComparingTo(expected);
+            final GetLoansLoanIdResponse reAged = getLoanDetails(loanIds[0]);
+            assertThat(netAccruedInterest(reAged)).as(describeTransactions(reAged)).isEqualByComparingTo(expected);
         });
+    }
+
+    private static String describeTransactions(final GetLoansLoanIdResponse loan) {
+        final StringBuilder description = new StringBuilder("transactions of the re-aged loan:");
+        for (final GetLoansLoanIdTransactions transaction : loan.getTransactions()) {
+            description.append(System.lineSeparator()).append(transaction.getId()).append(' ').append(transaction.getDate()).append(' ')
+                    .append(transaction.getType().getCode()).append(" amount=").append(transaction.getAmount()).append(" interest=")
+                    .append(transaction.getInterestPortion()).append(" reversed=").append(transaction.getManuallyReversed());
+        }
+        return description.toString();
     }
 
     private Long createDisbursedLoan(final Long clientId, final Long loanProductId) {
