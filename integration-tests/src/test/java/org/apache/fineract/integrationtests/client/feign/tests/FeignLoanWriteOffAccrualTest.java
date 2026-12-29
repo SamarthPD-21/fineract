@@ -30,6 +30,7 @@ import org.apache.fineract.client.models.PostLoansRequest;
 import org.apache.fineract.integrationtests.client.feign.FeignLoanTestBase;
 import org.apache.fineract.integrationtests.client.feign.helpers.LoanAccrualConsistencyCheck;
 import org.apache.fineract.integrationtests.client.feign.modules.LoanRequestBuilders;
+import org.apache.fineract.integrationtests.client.feign.modules.LoanTestData;
 import org.junit.jupiter.api.Test;
 
 public class FeignLoanWriteOffAccrualTest extends FeignLoanTestBase {
@@ -55,7 +56,8 @@ public class FeignLoanWriteOffAccrualTest extends FeignLoanTestBase {
 
     @Test
     void writeOffOfCumulativeLoanWithInterestRecalculationAndEarlierAccruals() {
-        final Long loanId = createDisbursedLoan(fourInstallmentsCumulativeWithInterestRecalculation(), false);
+        final Long loanId = createDisbursedLoan(fourInstallmentsCumulativeWithInterestRecalculation()
+                .interestCalculationPeriodType(LoanTestData.InterestCalculationPeriodType.DAILY), false);
         runAt(ACCRUAL_DATE, () -> runPeriodicAccrualAccounting(ACCRUAL_DATE));
         writeOffAndVerifyAccruals(loanId);
     }
